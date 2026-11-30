@@ -23,6 +23,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium   # 두 PW 프로젝트 모두 Chromium 엔진
       - run: pnpm typecheck         # tsc --noEmit (strict)
       - run: pnpm exec biome ci .   # lint + format 검사 (no write)
+      - run: pnpm lint:types        # Oxlint 타입 기반 규칙 (Promise 실수 · switch 누락)
       - run: pnpm test:run          # Vitest unit/component (1회)
       - run: pnpm build             # tsc -b && vite build -> dist/
       - run: pnpm e2e               # Playwright; CI=true는 vite preview(dist) 대상

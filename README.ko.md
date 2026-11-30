@@ -7,8 +7,8 @@ AI 코딩 에이전트와 함께 개발하도록 최적화된 React 19 + TypeScr
 
 ## 기술 스택
 
-React 19 · TypeScript 6 (strict) · Vite 8 · React Router 7 · TanStack Query 5 · Zustand 5 ·
-React Hook Form + Zod · Tailwind v4 + shadcn/ui · Biome 2 (lint + format) · Vitest · pnpm
+React 19 · TypeScript 7 (strict) · Vite 8 · React Router 7 · TanStack Query 5 · Zustand 5 ·
+React Hook Form + Zod · Tailwind v4 + shadcn/ui · Biome 2 (lint + format) · Oxlint (타입 기반 린트) · Vitest · pnpm
 
 ## 사전 준비물
 
@@ -51,8 +51,9 @@ pnpm gen:api
 | --- | --- |
 | `pnpm dev` | Vite 개발 서버 |
 | `pnpm build` | 타입 체크(`tsc -b`) + 프로덕션 빌드 |
-| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm typecheck` | `tsc --noEmit` (TypeScript 7 CLI) |
 | `pnpm lint` | Biome 린트 |
+| `pnpm lint:types` | Oxlint 타입 기반 규칙 (Promise 실수 · switch 누락) |
 | `pnpm format` | Biome 포맷 (파일 수정) |
 | `pnpm check` | Biome 린트 + 포맷 (파일 수정) — 커밋 전에 실행 |
 | `pnpm test` / `pnpm test:run` | Vitest 단위·컴포넌트 (watch / 1회 실행) |
@@ -76,13 +77,15 @@ pnpm e2e:ui                             # UI 모드 (디버깅)
 - 예시 spec: `e2e/navigation.spec.ts`(라우팅 — `/`→`/login`, 그리고 미지 경로→에러 바운더리) + `e2e/health.spec.ts`(`page.route()`로 500/지연/정상 모킹). **happy 경로만 만들지 마세요** — 실패·로딩·빈 상태를 `page.route()`로 함께 검증합니다.
 - 프로젝트: `chromium`(Desktop) + `mobile-chrome`(Pixel 5). 리포트·결과물(`playwright-report/`, `test-results/`)은 `.gitignore`에 포함됩니다.
 - 포트 충돌: E2E는 기본 `:5173`(= `pnpm dev`)에 앱을 띄웁니다. 이미 다른 dev 서버가 `:5173`을 점유하면 Playwright가 **그 서버를 재사용**하므로, 끄거나 다른 포트를 지정하세요 — `E2E_PORT=5174 pnpm e2e`.
-- **CI**: GitHub Actions를 사용합니다 — `.github/workflows/ci.yml`이 push/PR마다 동일 게이트(typecheck → `biome ci` → `test:run` → `build` → `e2e`)를 클린 환경에서 실행합니다. E2E는 `CI=true`이므로 `pnpm dev` 대신 빌드된 `dist/`를 `vite preview`로 서빙합니다(`playwright.config.ts` 주석 참고).
+- **CI**: GitHub Actions를 사용합니다 — `.github/workflows/ci.yml`이 push/PR마다 동일 게이트(typecheck → `biome ci` → `lint:types` → `test:run` → `build` → `e2e`)를 클린 환경에서 실행합니다. E2E는 `CI=true`이므로 `pnpm dev` 대신 빌드된 `dist/`를 `vite preview`로 서빙합니다(`playwright.config.ts` 주석 참고).
 
 ## 컨벤션
 
-도구로 강제되는 규칙은 모두 `biome.json`과 `tsconfig.json`에 있습니다 (`pnpm check` + `pnpm typecheck` 실행).
+도구로 강제되는 규칙은 모두 `biome.json` · `tsconfig.json` · `.oxlintrc.json`에 있습니다 (`pnpm check` + `pnpm typecheck` + `pnpm lint:types` 실행).
 도구로 강제할 수 없는 규칙 — 단일 API 패턴, 상태 분리, 쿼리 키 팩토리, 환경 변수 처리 등 — 은 **[AGENTS.md](./AGENTS.md)**에 정리되어 있습니다. `CLAUDE.md`가 이를 import하므로 Claude Code도 동일한 소스를 읽습니다.
-husky `pre-commit` 훅이 스테이징된 파일에 `lint-staged`(Biome)를 실행한 뒤 `pnpm typecheck`까지 돌리므로, 커밋 시 포맷·린트·타입체크가 자동으로 강제됩니다 — `pnpm install` 시 설정됩니다.
+husky `pre-commit` 훅이 스테이징된 파일에 `lint-staged`(Biome)를 실행한 뒤 `pnpm typecheck`와 `pnpm lint:types`까지 돌리므로, 커밋 시 포맷·린트·타입체크·타입 기반 린트가 자동으로 강제됩니다 — `pnpm install` 시 설정됩니다.
+
+> TypeScript는 두 판이 설치됩니다 — `tsc`(타입 검사·빌드)는 **7.0.2**(네이티브), `import 'typescript'`(openapi-typescript)는 **6.0.3**입니다. `pnpm exec tsc --version`이 7.x인지로 확인하세요. 이유는 `pnpm-workspace.yaml` 주석에 있습니다.
 
 ## UI 컴포넌트
 

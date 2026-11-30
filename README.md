@@ -7,8 +7,8 @@ Two core principles: **minimize hallucination** and **no over-engineering**. See
 
 ## Tech Stack
 
-React 19 · TypeScript 6 (strict) · Vite 8 · React Router 7 · TanStack Query 5 · Zustand 5 ·
-React Hook Form + Zod · Tailwind v4 + shadcn/ui · Biome 2 (lint + format) · Vitest · pnpm
+React 19 · TypeScript 7 (strict) · Vite 8 · React Router 7 · TanStack Query 5 · Zustand 5 ·
+React Hook Form + Zod · Tailwind v4 + shadcn/ui · Biome 2 (lint + format) · Oxlint (type-aware lint) · Vitest · pnpm
 
 ## Prerequisites
 
@@ -51,8 +51,9 @@ When you clone this repo as the **starting point for a new project**, clean up t
 | --- | --- |
 | `pnpm dev` | Vite dev server |
 | `pnpm build` | Type check (`tsc -b`) + production build |
-| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm typecheck` | `tsc --noEmit` (TypeScript 7 CLI) |
 | `pnpm lint` | Biome lint |
+| `pnpm lint:types` | Oxlint type-aware rules (Promise misuse, switch exhaustiveness) |
 | `pnpm format` | Biome format (writes files) |
 | `pnpm check` | Biome lint + format `--write` — run before committing |
 | `pnpm test` / `pnpm test:run` | Vitest unit/component (watch / single run) |
@@ -76,13 +77,15 @@ pnpm e2e:ui                             # UI mode (debugging)
 - Example specs: `e2e/navigation.spec.ts` (routing — `/` → `/login`, plus unknown-path → error boundary) and `e2e/health.spec.ts` (mocks 500 / delayed / OK via `page.route()`). **Don't ship happy-path-only E2E** — cover failure, loading, and empty states with `page.route()` too.
 - Projects: `chromium` (Desktop) + `mobile-chrome` (Pixel 5). Reports and artifacts (`playwright-report/`, `test-results/`) are in `.gitignore`.
 - Port conflicts: E2E boots the app on `:5173` by default (same as `pnpm dev`). If another dev server already holds `:5173`, Playwright will **reuse that server** — stop it or point to a different port with `E2E_PORT=5174 pnpm e2e`.
-- **CI**: GitHub Actions. `.github/workflows/ci.yml` runs the same gate (typecheck → `biome ci` → `test:run` → `build` → `e2e`) in a clean environment on every push/PR. Since `CI=true`, E2E serves the built `dist/` via `vite preview` instead of `pnpm dev` (see the comment in `playwright.config.ts`).
+- **CI**: GitHub Actions. `.github/workflows/ci.yml` runs the same gate (typecheck → `biome ci` → `lint:types` → `test:run` → `build` → `e2e`) in a clean environment on every push/PR. Since `CI=true`, E2E serves the built `dist/` via `vite preview` instead of `pnpm dev` (see the comment in `playwright.config.ts`).
 
 ## Conventions
 
-Every tool-enforceable rule lives in `biome.json` and `tsconfig.json` (run `pnpm check` + `pnpm typecheck`).
+Every tool-enforceable rule lives in `biome.json`, `tsconfig.json` and `.oxlintrc.json` (run `pnpm check` + `pnpm typecheck` + `pnpm lint:types`).
 Rules a tool can't enforce — the single API pattern, state separation, the query-key factory, environment-variable handling, and so on — are documented in **[AGENTS.md](./AGENTS.md)**. `CLAUDE.md` imports it, so Claude Code reads the same source.
-The husky `pre-commit` hook runs `lint-staged` (Biome) on staged files, then `pnpm typecheck`, so format, lint, and type checks are enforced automatically on every commit — set up automatically by `pnpm install`.
+The husky `pre-commit` hook runs `lint-staged` (Biome) on staged files, then `pnpm typecheck` and `pnpm lint:types`, so format, lint, type, and type-aware lint checks are enforced automatically on every commit — set up automatically by `pnpm install`.
+
+> TypeScript is installed twice: the `tsc` CLI (typecheck/build) is **7.0.2** (native), while `import 'typescript'` (used by openapi-typescript) stays on **6.0.3**. Verify with `pnpm exec tsc --version` (expect 7.x); the reason is in the `pnpm-workspace.yaml` comment.
 
 ## UI Components
 

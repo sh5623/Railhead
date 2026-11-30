@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> Lint, format, import order, type strictness, null-safety, unused code, a11y and JSX rules are enforced automatically by **Biome 2.5.0** (`biome.json`) and **TypeScript strict** (`tsconfig.json`). Do not restate those here — just run `pnpm check` and `pnpm typecheck`. This file holds ONLY conventions a tool cannot enforce.
+> Lint, format, import order, type strictness, null-safety, unused code, a11y and JSX rules are enforced automatically by **Biome 2.5.0** (`biome.json`), **TypeScript strict** (`tsconfig.json`) and **Oxlint type-aware rules** (`.oxlintrc.json` — floating/misused promises, non-exhaustive `switch`). Do not restate those here — just run `pnpm check`, `pnpm typecheck` and `pnpm lint:types`. This file holds ONLY conventions a tool cannot enforce.
 >
 > Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Keep one source of truth: `CLAUDE.md` is a stub containing `@AGENTS.md` (or a symlink). Do not maintain two docs.
 
@@ -16,6 +16,7 @@
 pnpm dev          # Vite dev server
 pnpm build        # production build
 pnpm typecheck    # tsc --noEmit — MUST pass before done
+pnpm lint:types   # Oxlint type-aware rules (Promise misuse, switch exhaustiveness) — MUST pass
 pnpm lint         # Biome lint
 pnpm format       # Biome format
 pnpm check        # Biome lint + format with --write (run before commit)
@@ -24,7 +25,7 @@ pnpm e2e          # Playwright E2E (e2e/**.spec.ts; auto-starts the dev server)
 pnpm gen:api      # regenerate the OpenAPI client/types (after the backend spec changes)
 ```
 
-`pnpm check` + `pnpm typecheck` must pass before committing.
+`pnpm check` + `pnpm typecheck` + `pnpm lint:types` must pass before committing.
 
 ## The single API pattern (most important rule)
 

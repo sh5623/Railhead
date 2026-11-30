@@ -37,12 +37,15 @@ export const HERO = {
   lead: '이 저장소는 AI 코딩 에이전트와 함께 개발하도록 설계된 React 19 + TypeScript SPA 템플릿입니다. 컴패니언 플러그인 fe-rail이 스펙 → 구현 → 리뷰 → PR을 하나의 레일로 잇습니다. 아래 노선을 차례로 따라오면 오늘 안에 첫 변경을 만들 수 있습니다.',
   // 역할별로 묶은 기술 스택. OnboardingPage가 이 그룹들을 map으로 렌더한다.
   stackGroups: [
-    { label: '런타임 · 언어 · 번들러', items: ['React 19', 'TypeScript 6', 'Vite 8'] },
+    { label: '런타임 · 언어 · 번들러', items: ['React 19', 'TypeScript 7', 'Vite 8'] },
     {
       label: '상태 · 데이터 · UI',
       items: ['TanStack Query 5', 'Zustand 5', 'Tailwind v4 · shadcn'],
     },
-    { label: '품질 · 테스트 · 패키지', items: ['Biome 2.5', 'Vitest · Playwright', 'pnpm'] },
+    {
+      label: '품질 · 테스트 · 패키지',
+      items: ['Biome 2.5 · Oxlint', 'Vitest · Playwright', 'pnpm'],
+    },
   ],
 } as const;
 
@@ -69,7 +72,7 @@ export const SECTIONS: Section[] = [
           '**환경 변수를 준비**합니다. `cp .env.example .env`. 빠뜨리면 시작 시점에 앱이 의도적으로 죽습니다(아래 경고 참고).',
           '**개발 서버를 실행**합니다. `pnpm dev` 후 브라우저에서 `http://localhost:5173`.',
           '로그인 화면(`/login`)과 임의의 미지 경로(에러 화면)도 확인합니다.',
-          '**품질 게이트를 한 번 돌립니다.** `pnpm typecheck`와 `pnpm check`가 통과하는지 확인하세요(커밋의 전제).',
+          '**품질 게이트를 한 번 돌립니다.** `pnpm typecheck` · `pnpm check` · `pnpm lint:types`가 통과하는지 확인하세요(커밋의 전제).',
         ],
       },
       {
@@ -125,7 +128,7 @@ pnpm dev                                  # http://localhost:5173`,
         headers: ['역할', '패키지', '버전'],
         rows: [
           ['프레임워크', '`react` / `react-dom`', '19.2.7'],
-          ['언어', '`typescript` (strict)', '6.0.3'],
+          ['언어', '`typescript` (strict) — `tsc` CLI · 컴파일러 API', '7.0.2 · 6.0.3'],
           ['빌드', '`vite`', '8.0.16'],
           ['라우팅', '`react-router-dom`', '7.17.0'],
           ['서버 상태', '`@tanstack/react-query`', '5.101.0'],
@@ -134,6 +137,7 @@ pnpm dev                                  # http://localhost:5173`,
           ['API 클라이언트', '`openapi-fetch` (+ `openapi-typescript`)', '0.17.0 · 7.13.0'],
           ['스타일', '`tailwindcss` + shadcn (`radix-ui`)', '4.3.1 · 1.6.0'],
           ['린트 / 포맷', '`@biomejs/biome`', '2.5.0'],
+          ['타입 기반 린트', '`oxlint` + `oxlint-tsgolint`', '1.95.0 · 7.0.2009'],
           ['테스트', '`vitest` · `@playwright/test`', '4.1.9 · 1.61.0'],
           ['패키지 매니저', '`pnpm` (Node ≥ 24)', '11.7.0'],
         ],
@@ -241,7 +245,7 @@ const label =
     blocks: [
       {
         kind: 'prose',
-        text: 'lint·format·import 순서·타입 엄격성·a11y는 **Biome 2.5 + TypeScript strict**가 자동으로 강제합니다. 여기서는 **도구가 못 막는 규칙**만 다룹니다. 이 약속들이 “할루시네이션 최소화 / 오버엔지니어링 금지” 두 하드 룰의 실천입니다.',
+        text: 'lint·format·import 순서·타입 엄격성·a11y는 **Biome 2.5 + TypeScript strict + Oxlint 타입 규칙**이 자동으로 강제합니다. 여기서는 **도구가 못 막는 규칙**만 다룹니다. 이 약속들이 “할루시네이션 최소화 / 오버엔지니어링 금지” 두 하드 룰의 실천입니다.',
       },
       { kind: 'subheading', text: '단일 API 패턴 (가장 중요)' },
       {
@@ -483,13 +487,13 @@ test('500 → 미연결 상태를 보여준다', async ({ page }) => {
     blocks: [
       {
         kind: 'prose',
-        text: '품질은 **Biome 2.5.0**(lint+format)과 **TypeScript strict**가 도구로 강제합니다(추가 가드: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals` 등). 커밋 전 `pnpm check` + `pnpm typecheck`가 통과해야 합니다.',
+        text: '품질은 **Biome 2.5.0**(lint+format) · **TypeScript strict** · **Oxlint 타입 규칙**(Promise 실수 · switch 누락)이 도구로 강제합니다(추가 가드: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noUnusedLocals` 등). 커밋 전 `pnpm check` + `pnpm typecheck` + `pnpm lint:types`가 통과해야 합니다.',
       },
       {
         kind: 'callout',
         tone: 'info',
         title: 'pre-commit이 자동 강제',
-        body: '`.husky/pre-commit`이 `pnpm exec lint-staged && pnpm typecheck`를 실행합니다. lint-staged가 스테이징된 파일에 `biome check --write`를 돌리고, 이어서 전체 typecheck가 통과해야 커밋이 진행됩니다. (`pnpm install` 시 설정됩니다.)',
+        body: '`.husky/pre-commit`이 `pnpm exec lint-staged && pnpm typecheck && pnpm lint:types`를 실행합니다. lint-staged가 스테이징된 파일에 `biome check --write`를 돌리고, 이어서 전체 typecheck와 Oxlint 타입 규칙이 통과해야 커밋이 진행됩니다. (`pnpm install` 시 설정됩니다.)',
       },
       { kind: 'subheading', text: '명령어 cheat sheet' },
       {
@@ -499,6 +503,7 @@ test('500 → 미연결 상태를 보여준다', async ({ page }) => {
           ['`pnpm dev`', 'Vite 개발 서버'],
           ['`pnpm build`', '타입 체크(`tsc -b`) + 프로덕션 빌드 → `dist/`'],
           ['`pnpm typecheck`', '`tsc --noEmit -p tsconfig.app.json`, 완료 전 필수'],
+          ['`pnpm lint:types`', 'Oxlint 타입 기반 규칙(Promise 실수 · switch 누락), 완료 전 필수'],
           ['`pnpm lint`', 'Biome 린트'],
           ['`pnpm format`', 'Biome 포맷 적용'],
           ['`pnpm check`', 'Biome lint + format `--write`, 커밋 전 실행'],
@@ -518,7 +523,7 @@ test('500 → 미연결 상태를 보여준다', async ({ page }) => {
         kind: 'callout',
         tone: 'info',
         title: 'CI는 GitHub Actions로 자동 실행',
-        body: '`.github/workflows/ci.yml`이 push/PR마다 클린 환경에서 로컬과 동일한 게이트(`pnpm typecheck` · `pnpm exec biome ci .` · `pnpm test:run` · `pnpm build` · `pnpm e2e`)를 실행합니다. 로컬에서는 pre-commit 훅이 1차로 강제하니, 커밋 전 `pnpm check` · `pnpm typecheck`를 먼저 통과시키세요.',
+        body: '`.github/workflows/ci.yml`이 push/PR마다 클린 환경에서 로컬과 동일한 게이트(`pnpm typecheck` · `pnpm exec biome ci .` · `pnpm lint:types` · `pnpm test:run` · `pnpm build` · `pnpm e2e`)를 실행합니다. 로컬에서는 pre-commit 훅이 1차로 강제하니, 커밋 전 `pnpm check` · `pnpm typecheck` · `pnpm lint:types`를 먼저 통과시키세요.',
       },
       {
         kind: 'prose',
@@ -530,6 +535,7 @@ test('500 → 미연결 상태를 보여준다', async ({ page }) => {
         lang: 'yaml',
         code: `- run: pnpm typecheck         # tsc --noEmit (strict)
 - run: pnpm exec biome ci .   # lint + format 검사 (no write)
+- run: pnpm lint:types        # Oxlint 타입 규칙 (Promise · switch)
 - run: pnpm test:run          # Vitest unit/component (1회)
 - run: pnpm build             # tsc -b && vite build -> dist/
 - run: pnpm e2e               # Playwright; CI=true는 vite preview(dist) 대상`,
@@ -824,7 +830,7 @@ test('500 → 미연결 상태를 보여준다', async ({ page }) => {
           '만들 기능을 정한다 → `/fe-spec`으로 `feature.md` 작성 → **승인**.',
           '`/fe-build`로 구현 (실제 레포 패턴 복사: `health/api.ts` · `LoginPage.tsx` shape).',
           '`/fe-review` → **BLOCK 0** 달성.',
-          '`pnpm check && pnpm typecheck` 통과 확인 (husky가 커밋 때 한 번 더 강제).',
+          '`pnpm check && pnpm typecheck && pnpm lint:types` 통과 확인 (husky가 커밋 때 한 번 더 강제).',
           '커밋·PR은 **명시적으로 요청**할 때만 합니다. 작업이 끝나면 멈추고 지시를 기다립니다.',
         ],
       },

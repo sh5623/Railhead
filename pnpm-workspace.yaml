@@ -8,6 +8,12 @@ minimumReleaseAgeExclude:
   - '@vitest/utils@4.1.9'
   - vitest@4.1.9
 # pnpm 11 reads project settings from here (no longer the package.json "pnpm" field).
+# TypeScript is installed twice on purpose:
+#   `typescript` (6.0.3) = compiler API. openapi-typescript (gen:api) does `import 'typescript'`,
+#     and TS 7.0 only ships that API under `typescript/unstable/*`.
+#   `typescript7` (npm:typescript@7.0.2) = the `tsc` CLI used by typecheck/build (native, much faster).
+#     pnpm links the higher version when two dependencies ship the same bin.
+#   Check with `pnpm exec tsc --version` (expect 7.x). Drop TS 6 once openapi-typescript supports TS 7.
 # Suppress the openapi-typescript peer warning: it declares typescript ^5.x but
 # works fine on TS 6 (build-time CLI that only emits .ts type files).
 peerDependencyRules:
